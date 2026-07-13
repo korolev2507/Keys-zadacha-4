@@ -1,0 +1,64 @@
+sql-- =====================================================================
+-- Создание базы данных HelpDesk
+-- =====================================================================
+CREATE DATABASE HelpDeskDB;
+GO
+
+USE HelpDeskDB;
+GO
+
+-- 1. Справочник сотрудников (Клиенты системы)
+CREATE TABLE Employees (
+    EmployeeID INT IDENTITY(1,1) PRIMARY KEY,
+    FullName NVARCHAR(100) NOT NULL,
+    Department NVARCHAR(50) NOT NULL,
+    Email NVARCHAR(100) NOT NULL UNIQUE,
+    Phone NVARCHAR(20) NULL
+);
+GO
+
+-- 2. Справочник категорий проблем
+CREATE TABLE Categories (
+    CategoryID INT IDENTITY(1,1) PRIMARY KEY,
+    CategoryName NVARCHAR(50) NOT NULL UNIQUE,
+    PriorityLevel NVARCHAR(20) DEFAULT 'Средний' -- Низкий, Средний, Высокий
+);
+GO
+
+-- 3. Справочник статусов заявок
+CREATE TABLE Statuses (
+    StatusID INT IDENTITY(1,1) PRIMARY KEY,
+    StatusName NVARCHAR(30) NOT NULL UNIQUE
+);
+GO
+
+-- 4. Таблица переменной информации: Журнал Заявок (Tickets)
+CREATE TABLE Tickets (
+    TicketID INT IDENTITY(1,1) PRIMARY KEY,
+    CreatedAt DATETIME DEFAULT GETDATE(),
+    EmployeeID INT NOT NULL,
+    CategoryID INT NOT NULL,
+    StatusID INT NOT NULL,
+    Description NVARCHAR(MAX) NOT NULL,
+    Resolution NVARCHAR(MAX) NULL,
+    
+    -- Внешние ключи (Ограничения целостности)
+    CONSTRAINT FK_Tickets_Employees FOREIGN KEY (EmployeeID) 
+        REFERENCES Employees(EmployeeID) ON DELETE CONSTRAINT_ACTION,
+        
+    CONSTRAINT FK_Tickets_Categories FOREIGN KEY (CategoryID) 
+        REFERENCES Categories(CategoryID),
+        
+    CONSTRAINT FK_Tickets_Statuses FOREIGN KEY (StatusID) 
+        REFERENCES Statuses(StatusID)
+);
+GO
+
+-- Первоначальное наполнение справочников для тестов
+INSERT INTO Statuses (StatusName) VALUES ('Новая'), ('В работе'), ('Решена'), ('Закрыта');
+INSERT INTO Categories (CategoryName, PriorityLevel) VALUES 
+('Сбой ПО', 'Средний'), ('Проблемы с сетью', 'Высокий'), ('Замена картриджа', 'Низкий');
+INSERT INTO Employees (FullName, Department, Email) VALUES 
+(N'Иванов Петр', N'Бухгалтерия', 'ivanov@company.com'),
+(N'Сидорова Анна', N'Отдел кадров', 'sidorova@company.com');
+GO
